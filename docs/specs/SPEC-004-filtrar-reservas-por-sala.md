@@ -1,7 +1,7 @@
 # SPEC-004 · Filtrar reservas por sala
 
 - **Situação:** aprovada
-- **Dono:** coordenação do curso (a confirmar)
+- **Dono:** coordenação do curso
 
 ## Problema
 A secretaria consulta a agenda para saber o que está reservado em cada sala, mas `GET /reservas` devolve as reservas
