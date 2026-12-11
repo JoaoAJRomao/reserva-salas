@@ -1,4 +1,4 @@
-// Regras de reserva de salas (SPEC-001, SPEC-002, SPEC-004 e SPEC-005).
+// Regras de reserva de salas (SPEC-001, SPEC-002, SPEC-004, SPEC-005 e SPEC-007).
 // Funções puras: recebem os dados e devolvem um resultado { status, ... } com os dados ou um erro.
 // Não leem relógio nem banco por conta própria, por isso são fáceis de testar.
 import { salaExiste } from './salas.js';
@@ -37,6 +37,19 @@ function formatarNoFusoDaFaculdade(iso) {
 const DURACAO_MAXIMA_MS = 4 * 60 * 60_000;
 const ERRO_DURACAO = 'Reserva não realizada por período acima de 4 horas';
 const ERRO_ENCOSTADA = 'Reserva não realizada: você já tem uma reserva nesta sala em seguida';
+
+// SPEC-007: a reserva começa a partir das 06:00 e termina até a meia-noite, no dia do início, no fuso da faculdade.
+const HORA_MS = 60 * 60_000;
+const DIA_MS = 24 * HORA_MS;
+const INICIO_PERMITIDO_MS = 6 * HORA_MS;
+const ERRO_HORARIO = 'Reserva fora do horário permitido. Escolha um início a partir das 06:00 e um fim até a meia-noite (-03:00).';
+
+// Instante (ms) da meia-noite que abre o dia do `inicio` no fuso da faculdade.
+function meiaNoiteDoDia(inicio) {
+  const deslocamento = FUSO_EXIBICAO.minutos * 60_000;
+  const local = inicio.getTime() + deslocamento;
+  return local - (((local % DIA_MS) + DIA_MS) % DIA_MS) - deslocamento;
+}
 
 // Sem login, o professor é o texto de `responsavel`: ignora maiúsculas e espaços nas pontas, mantém acentos.
 // O que não é texto (ex.: número) vira texto com JSON.stringify. Estruturas aninhadas em milhares de níveis ainda
@@ -105,6 +118,12 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
 
   // SPEC-005 CA-1 a CA-7 e CA-21: a duração é conferida depois do passado e antes da sobreposição.
   if (fim - inicio > DURACAO_MAXIMA_MS) return { status: 400, erro: ERRO_DURACAO };
+
+  // SPEC-007 CA-1 a CA-14: o horário é conferido depois da duração e antes da sobreposição.
+  const abertura = meiaNoiteDoDia(inicio);
+  if (inicio.getTime() < abertura + INICIO_PERMITIDO_MS || fim.getTime() > abertura + DIA_MS) {
+    return { status: 400, erro: ERRO_HORARIO };
+  }
 
   // CA-2 (SPEC-001): sobreposição na mesma sala é 409. Horário encostado (fim == início) não conflita.
   const ativas = reservasAtivas(reservas);

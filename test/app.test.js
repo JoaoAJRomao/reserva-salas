@@ -135,14 +135,65 @@ const casos = [
   ['CA-21', { ...A, pedido: ['08:00', '2026-12-01T12:00:00.001-03:00'] }],
   ['CA-22', { ...B, existentes: [['08:00', '12:00', 123]], pedido: ['12:00', '13:00', 123] }],
   ['CA-23', { ...B, existentes: [['08:00', '12:00']], pedido: ['12:00', '13:00', ' Ana'] }],
-  ['CA-26', {
-    ...B,
+];
+for (const [ca, caso] of casos) {
+  test(`SPEC-005 ${ca}: pela API, a recusa não aparece em GET /reservas`, () => conferirRecusa(caso));
+}
+// SPEC-005 CA-26 (409 na virada do dia) foi substituído pelo CA-13 da SPEC-007.
+
+// SPEC-007: horário permitido. A recusa é 400 com a mensagem C e nada é guardado.
+const C = {
+  status: 400,
+  mensagem: 'Reserva fora do horário permitido. Escolha um início a partir das 06:00 e um fim até a meia-noite (-03:00).',
+};
+const casos007 = [
+  ['CA-2', { ...C, pedido: ['2026-12-01T05:59:59.999-03:00', '08:00'] }],
+  ['CA-3', { ...C, pedido: ['00:00', '02:00'] }],
+  ['CA-5', { ...C, pedido: ['22:00', '2026-12-02T00:00:00.001-03:00'] }],
+  ['CA-6', { ...C, pedido: ['22:00', '2026-12-02T02:00:00-03:00'] }],
+  ['CA-8', { ...C, pedido: ['2026-12-01T08:00:00Z', '2026-12-01T10:00:00Z'] }],
+  ['CA-12', { ...C, existentes: [['06:00', '07:00']], pedido: ['05:00', '07:00', 'Bruno'] }],
+  ['CA-13', {
+    ...C,
     existentes: [['21:00', '2026-12-02T00:00:00-03:00']],
     pedido: ['2026-12-02T00:00:00-03:00', '2026-12-02T02:00:00-03:00'],
   }],
 ];
-for (const [ca, caso] of casos) {
-  test(`SPEC-005 ${ca}: pela API, a recusa não aparece em GET /reservas`, () => conferirRecusa(caso));
+for (const [ca, caso] of casos007) {
+  test(`SPEC-007 ${ca}: pela API, a recusa não aparece em GET /reservas`, () => conferirRecusa(caso));
+}
+
+// SPEC-007: os pedidos aceitos pela API. "Criada" é 201 e GET /reservas devolve a reserva com o id da resposta.
+const casosAceitos007 = [
+  ['CA-1', ['2026-12-01T06:00:00-03:00', '2026-12-01T08:00:00-03:00']],
+  ['CA-4', ['2026-12-01T21:00:00-03:00', '2026-12-02T00:00:00-03:00']],
+  ['CA-7', ['2026-12-01T09:00:00Z', '2026-12-01T11:00:00Z']],
+  ['CA-9', ['2026-12-02T01:00:00Z', '2026-12-02T03:00:00Z']],
+  ['CA-14', ['2026-12-01T22:00:00-03:00', '2026-12-02T00:00:00.0001-03:00']],
+];
+for (const [ca, [inicio, fim]] of casosAceitos007) {
+  test(`SPEC-007 ${ca}: pela API, a reserva é criada e aparece em GET /reservas`, async () => {
+    const proprio = createServer(criarApp({ agora: () => new Date('2026-11-30T08:00:00-03:00') }));
+    await new Promise((ok) => proprio.listen(0, ok));
+    const url = `http://localhost:${proprio.address().port}/reservas`;
+    try {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ sala: 'lab-1', inicio, fim, responsavel: 'Ana' }),
+      });
+      assert.equal(resp.status, 201);
+      const criada = await resp.json();
+      const lista = await (await fetch(url)).json();
+      const guardada = lista.find((r) => r.id === criada.id);
+      assert.equal(guardada.sala, 'lab-1');
+      assert.equal(guardada.responsavel, 'Ana');
+      assert.equal(Date.parse(guardada.inicio), Date.parse(inicio));
+      assert.equal(Date.parse(guardada.fim), Date.parse(fim));
+    } finally {
+      proprio.close();
+    }
+  });
 }
 
 // SPEC-002: cancelar reserva pela API. Cada teste sobe o próprio servidor, para os ids começarem em 1.
