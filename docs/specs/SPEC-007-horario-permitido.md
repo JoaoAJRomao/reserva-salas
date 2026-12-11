@@ -1,6 +1,6 @@
 # SPEC-007 · Limitar o horário das reservas
 
-- **Situação:** rascunho
+- **Situação:** aprovada
 - **Dono:** coordenação do curso
 
 ## Problema
@@ -82,7 +82,7 @@ Perguntas que bloqueiam a aprovação:
 Nenhuma. A pergunta 1 (qual problema a regra resolve) foi respondida: o local está fechado entre a meia-noite e as 06:00.
 ---
 Conferência antes de aprovar (ou rode `/revisar-spec` no Claude Code):
-- [ ] Todo critério vira um teste automático sem interpretação
+- [x] Todo critério vira um teste automático sem interpretação
 - [x] Há pelo menos um caso de erro e um caso de borda
 - [x] "Fora de escopo" tem pelo menos um item
 - [x] Nenhuma pergunta aberta bloqueia o primeiro critério
