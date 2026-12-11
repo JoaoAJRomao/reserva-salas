@@ -295,9 +295,7 @@ test('SPEC-005 CA-4: 5h reais com fusos diferentes recebem 400', () => {
   recusada(pedir('08:00', '2026-12-01T11:00:00-05:00'), 400, MENSAGEM_A);
 });
 
-test('SPEC-005 CA-5: 4h cruzando a meia-noite são aceitas', () => {
-  aceita(pedir('22:00', '2026-12-02T02:00:00-03:00'));
-});
+// SPEC-005 CA-5 (201 cruzando a meia-noite) foi substituído pelo CA-6 da SPEC-007.
 
 test('SPEC-005 CA-6: 5h cruzando a meia-noite recebem 400', () => {
   recusada(pedir('22:00', '2026-12-02T03:00:00-03:00'), 400, MENSAGEM_A);
@@ -398,9 +396,72 @@ test('SPEC-005 CA-25: fração abaixo de 1 milissegundo é ignorada', () => {
   aceita(pedir('08:00', '2026-12-01T12:00:00.0001-03:00'));
 });
 
-test('SPEC-005 CA-26: encostadas na virada do dia que somam 5h recebem 409', () => {
+// SPEC-005 CA-26 (409 na virada do dia) foi substituído pelo CA-13 da SPEC-007.
+
+// SPEC-007: horário permitido. Salvo indicação, agora é 30/11 às 08h, o lab-1 está livre e o responsável é Ana.
+const MENSAGEM_C = 'Reserva fora do horário permitido. Escolha um início a partir das 06:00 e um fim até a meia-noite (-03:00).';
+const MENSAGEM_PASSADO = 'A reserva não pode começar no passado: agora são 2026-12-01T09:00:00-03:00. Escolha um início a partir deste horário.';
+
+test('SPEC-007 CA-1: início às 06:00 exatas é aceito', () => {
+  aceita(pedir('06:00', '08:00'));
+});
+
+test('SPEC-007 CA-2: início 1 ms antes das 06:00 recebe 400 com a mensagem C', () => {
+  recusada(pedir('2026-12-01T05:59:59.999-03:00', '08:00'), 400, MENSAGEM_C);
+});
+
+test('SPEC-007 CA-3: reserva de madrugada recebe 400 com a mensagem C', () => {
+  recusada(pedir('00:00', '02:00'), 400, MENSAGEM_C);
+});
+
+test('SPEC-007 CA-4: fim exatamente à meia-noite é aceito', () => {
+  aceita(pedir('21:00', '2026-12-02T00:00:00-03:00'));
+});
+
+test('SPEC-007 CA-5: fim 1 ms depois da meia-noite recebe 400 com a mensagem C', () => {
+  recusada(pedir('22:00', '2026-12-02T00:00:00.001-03:00'), 400, MENSAGEM_C);
+});
+
+test('SPEC-007 CA-6: 4h cruzando a meia-noite recebem 400 com a mensagem C', () => {
+  recusada(pedir('22:00', '2026-12-02T02:00:00-03:00'), 400, MENSAGEM_C);
+});
+
+test('SPEC-007 CA-7: 09:00Z às 11:00Z (06:00 às 08:00 em -03:00) é aceito', () => {
+  aceita(pedir('2026-12-01T09:00:00Z', '2026-12-01T11:00:00Z'));
+});
+
+test('SPEC-007 CA-8: 08:00Z às 10:00Z (05:00 às 07:00 em -03:00) recebe 400 com a mensagem C', () => {
+  recusada(pedir('2026-12-01T08:00:00Z', '2026-12-01T10:00:00Z'), 400, MENSAGEM_C);
+});
+
+test('SPEC-007 CA-9: 01:00Z às 03:00Z (22:00 à meia-noite em -03:00) é aceito', () => {
+  aceita(pedir('2026-12-02T01:00:00Z', '2026-12-02T03:00:00Z'));
+});
+
+test('SPEC-007 CA-10: acima de 4h e fora do horário recebe a mensagem A, não a C', () => {
+  recusada(pedir('22:00', '2026-12-02T03:00:00-03:00'), 400, MENSAGEM_A);
+});
+
+test('SPEC-007 CA-11: no passado e fora do horário recebe a mensagem do passado, não a C', () => {
+  recusada(
+    pedir('05:00', '07:00', { agora: new Date('2026-12-01T09:00:00-03:00') }),
+    400,
+    MENSAGEM_PASSADO,
+  );
+});
+
+test('SPEC-007 CA-12: fora do horário e sobreposto recebe 400 com a mensagem C, não 409', () => {
+  const lista = [guardada('06:00', '07:00')];
+  recusada(pedir('05:00', '07:00', { lista, responsavel: 'Bruno' }), 400, MENSAGEM_C);
+});
+
+test('SPEC-007 CA-13: encostada e fora do horário recebe 400 com a mensagem C, não a B', () => {
   const lista = [guardada('21:00', '2026-12-02T00:00:00-03:00')];
-  recusada(pedir('2026-12-02T00:00:00-03:00', '2026-12-02T02:00:00-03:00', { lista }), 409, MENSAGEM_B);
+  recusada(pedir('2026-12-02T00:00:00-03:00', '2026-12-02T02:00:00-03:00', { lista }), 400, MENSAGEM_C);
+});
+
+test('SPEC-007 CA-14: fração abaixo de 1 ms é ignorada e o fim vale meia-noite exata', () => {
+  aceita(pedir('22:00', '2026-12-02T00:00:00.0001-03:00'));
 });
 
 // SPEC-002: cancelar reserva. Salvo indicação, agora é 30/11 às 08h e a reserva 1, de Carlos, é do lab-1 das 14h às 16h.
