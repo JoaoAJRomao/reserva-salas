@@ -27,8 +27,7 @@ e o `responsavel` é `Ana`.
   (4h reais, apesar de a hora escrita sugerir 7h), então a reserva é criada (201).
 - **CA-4** · Dado o lab-1 livre, quando peço de `2026-12-01T08:00:00-03:00` a `2026-12-01T11:00:00-05:00`
   (5h reais, apesar de a hora escrita sugerir 3h), então recebo 400 com a mensagem A.
-- **CA-5** · Dado o lab-1 livre, quando peço de `2026-12-01T22:00:00-03:00` a `2026-12-02T02:00:00-03:00`
-  (4h cruzando a meia-noite), então a reserva é criada (201).
+- **CA-5** · ~~4h cruzando a meia-noite são aceitas~~ **Substituído pelo CA-6 da SPEC-007** (agora é 400, fora do horário).
 - **CA-6** · Dado o lab-1 livre, quando peço de `2026-12-01T22:00:00-03:00` a `2026-12-02T03:00:00-03:00`
   (5h cruzando a meia-noite), então recebo 400 com a mensagem A.
 - **CA-7** · Dado uma reserva no lab-1 das `2026-12-01T14:00:00-03:00` às `2026-12-01T15:00:00-03:00`, quando peço o lab-1
@@ -85,9 +84,7 @@ e o `responsavel` é `Ana`.
   então a reserva é criada (201).
 - **CA-25** · Dado o lab-1 livre, quando peço de `2026-12-01T08:00:00-03:00` a `2026-12-01T12:00:00.0001-03:00`
   (fração abaixo de 1 milissegundo, ignorada), então a reserva é criada (201).
-- **CA-26** · Dado uma reserva de `Ana` no lab-1 das `2026-12-01T21:00:00-03:00` às `2026-12-02T00:00:00-03:00`,
-  quando `Ana` pede o lab-1 de `2026-12-02T00:00:00-03:00` a `2026-12-02T02:00:00-03:00` (soma 5h na virada do dia),
-  então recebe 409 com a mensagem B, e a nova reserva não aparece em `GET /reservas`.
+- **CA-26** · ~~409 com a mensagem B na virada do dia~~ **Substituído pelo CA-13 da SPEC-007** (agora é 400 com a mensagem C).
 
 ## Fora de escopo
 Limite por dia ou por semana para horários com intervalo entre si, limite diferente por sala ou perfil, limite configurável,
@@ -104,7 +101,7 @@ Decididas:
 - Os textos das mensagens A e B são os que estão no início dos critérios.
 - Pedido no passado recebe o erro do passado, mesmo que também passe de 4 horas.
 - Ordem das checagens: primeiro as validações que já existem, na ordem atual (campos obrigatórios, sala, datas,
-  fim depois do início); depois passado, duração, sobreposição (SPEC-001) e reserva encostada.
+  fim depois do início); depois passado, duração, horário (SPEC-007), sobreposição (SPEC-001) e reserva encostada.
 - Com três ou mais reservas encostadas do mesmo professor, soma-se a sequência inteira, inclusive quando o novo pedido
   une duas reservas. A reserva de outro professor interrompe a sequência.
 - Mesmo professor: a comparação de `responsavel` ignora maiúsculas e espaços no início e no fim (`Ana`, `ana` e `Ana `
