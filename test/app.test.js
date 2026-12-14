@@ -98,8 +98,8 @@ test('SPEC-004 CA-7: GET /reservas?sala=lab-1&sala=lab-2 devolve 400', async () 
 
 // SPEC-005: o que foi recusado não pode aparecer em GET /reservas. Cada teste sobe o próprio servidor,
 // com o "agora" da SPEC, para não misturar reservas com os testes acima.
-const conferirRecusa = async ({ existentes = [], pedido, status, mensagem }) => {
-  const proprio = createServer(criarApp({ agora: () => new Date('2026-11-30T08:00:00-03:00') }));
+const conferirRecusa = async ({ agora = '2026-11-30T08:00:00-03:00', existentes = [], pedido, status, mensagem }) => {
+  const proprio = createServer(criarApp({ agora: () => new Date(agora) }));
   await new Promise((ok) => proprio.listen(0, ok));
   const url = `http://localhost:${proprio.address().port}/reservas`;
   // 'HH:MM' vira 01/12 em -03:00; um texto completo é usado como está.
@@ -152,6 +152,15 @@ const casos007 = [
   ['CA-5', { ...C, pedido: ['22:00', '2026-12-02T00:00:00.001-03:00'] }],
   ['CA-6', { ...C, pedido: ['22:00', '2026-12-02T02:00:00-03:00'] }],
   ['CA-8', { ...C, pedido: ['2026-12-01T08:00:00Z', '2026-12-01T10:00:00Z'] }],
+  // CA-10 e CA-11: fora do horário, mas vale a mensagem da checagem que vem antes, não a C.
+  ['CA-10', { ...A, pedido: ['22:00', '2026-12-02T03:00:00-03:00'] }],
+  ['CA-11', {
+    agora: '2026-12-01T09:00:00-03:00',
+    pedido: ['05:00', '07:00'],
+    status: 400,
+    mensagem:
+      'A reserva não pode começar no passado: agora são 2026-12-01T09:00:00-03:00. Escolha um início a partir deste horário.',
+  }],
   ['CA-12', { ...C, existentes: [['06:00', '07:00']], pedido: ['05:00', '07:00', 'Bruno'] }],
   ['CA-13', {
     ...C,
