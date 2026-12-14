@@ -25,7 +25,8 @@ function dataValida(texto) {
   return hora <= 23 && calendario.getUTCDate() === dia;
 }
 
-// Fuso da faculdade, usado só para exibir mensagens (o Brasil não tem horário de verão desde 2019).
+// Fuso da faculdade: usado para exibir horários nas mensagens e para a regra de horário permitido (SPEC-007).
+// É fixo porque o Brasil não tem horário de verão desde 2019.
 const FUSO_EXIBICAO = { rotulo: '-03:00', minutos: -180 };
 
 function formatarNoFusoDaFaculdade(iso) {
