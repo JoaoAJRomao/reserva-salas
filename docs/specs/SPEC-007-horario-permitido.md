@@ -6,7 +6,7 @@
 ## Problema
 Não há pessoas na escola/faculdade entre a meia-noite e as 06:00, e o local fica fechado nesse período. Mesmo assim, o
 sistema aceita reservas de sala nesse intervalo, num horário incompatível com o atendimento: o professor reserva uma sala
-que ninguém vai abrir. Fonte: informado por João Arthur (em 2026-12-10); a coordenação do curso ainda confirma.
+que ninguém vai abrir. Fonte: informado por João Arthur (em 2026-12-10); confirmado pela coordenação do curso.
 A regra pedida é: a reserva só começa a partir das 06:00 e não passa da meia-noite.
 
 ## Quem usa
@@ -59,7 +59,7 @@ status indicado com o corpo `{"erro": "<mensagem>"}`, e `GET /reservas` devolve 
 
 ## Fora de escopo
 Horário diferente por sala, perfil ou dia da semana, feriados, horário configurável, exceções para a secretaria
-e listagem das reservas de um dia (SPEC-006).
+e listagem das reservas de um dia (ainda sem SPEC).
 
 ## Riscos e perguntas
 Decididas:
@@ -73,13 +73,13 @@ Decididas:
   ou junto com ela.
 - Precisão: como na SPEC-005, o horário é medido em milissegundos, e frações menores são ignoradas.
 
-Mudanças na SPEC-005, aplicadas quando esta SPEC for aprovada:
+Mudanças na SPEC-005, já aplicadas (commit `9ad3978`):
 - O CA-5 da SPEC-005 (201 cruzando a meia-noite) é substituído pelo CA-6 desta SPEC.
 - O CA-26 da SPEC-005 (409 com a mensagem B na virada do dia) é substituído pelo CA-13 desta SPEC.
 - A ordem das checagens ganha a etapa de horário.
 
 Perguntas que bloqueiam a aprovação:
-Nenhuma. A pergunta 1 (qual problema a regra resolve) foi respondida: o local está fechado entre a meia-noite e as 06:00.
+Nenhuma. A pergunta sobre qual problema a regra resolve foi respondida: o local está fechado entre a meia-noite e as 06:00.
 ---
 Conferência antes de aprovar (ou rode `/revisar-spec` no Claude Code):
 - [x] Todo critério vira um teste automático sem interpretação
