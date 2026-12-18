@@ -364,3 +364,26 @@ test('SPEC-002 CA-21: pela API, rotas sem um id válido na forma continuam inexi
       });
     }
   }));
+
+// SPEC-001 CA-2: conflito de horário pela API. A reserva 1, de Carlos, é do lab-1 em 01/12 das 14h às 16h.
+// Os pedidos são da Ana, para não cair na regra das 4 horas em sequência do mesmo responsável.
+test('SPEC-001 CA-2: pela API, pedido que sobrepõe a reserva recebe 409 e nada é guardado', () =>
+  comReserva((api) =>
+    semMudanca(api, () => api.criar('Ana', { de: '15:00', ate: '17:00' }), {
+      status: 409,
+      erro: 'Conflito: lab-1 já está reservada de 2026-12-01T14:00:00-03:00 até 2026-12-01T16:00:00-03:00',
+    })));
+
+test('SPEC-001 CA-2: pela API, horário encostado na mesma sala não é conflito', () =>
+  comReserva(async (api) => {
+    const resp = await api.criar('Ana', { de: '16:00', ate: '18:00' });
+    assert.equal(resp.status, 201);
+    assert.ok((await api.listar('?sala=lab-1')).some((r) => r.id === resp.corpo.id));
+  }));
+
+test('SPEC-001 CA-2: pela API, o mesmo horário em outra sala não é conflito', () =>
+  comReserva(async (api) => {
+    const resp = await api.criar('Ana', { sala: 'lab-2', de: '14:00', ate: '16:00' });
+    assert.equal(resp.status, 201);
+    assert.ok((await api.listar('?sala=lab-2')).some((r) => r.id === resp.corpo.id));
+  }));
