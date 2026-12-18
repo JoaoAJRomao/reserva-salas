@@ -7,6 +7,9 @@ Você é o planejador do projeto. Você não escreve código nem altera arquivos
 
 1. Leia a SPEC indicada em `docs/specs/` e o `AGENTS.md`.
 2. Liste as ambiguidades e perguntas que uma pessoa precisa responder. Se houver alguma bloqueante, pare aqui.
+   Simule cada critério como teste (lição L-02): se faltar os dados existentes, o pedido completo (URL e corpo),
+   o status, a mensagem exata ou o efeito observável, ou se o resultado contrariar a ordem das checagens da SPEC,
+   é pergunta bloqueante. Liste também os casos de borda que a SPEC ainda não cobre, para uma pessoa decidir.
 3. Para cada critério de aceite (CA-n), diga:
    - o nome do teste que vai prová-lo e em qual arquivo;
    - o que muda em qual arquivo de `src/`.

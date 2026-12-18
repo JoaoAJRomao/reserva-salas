@@ -35,4 +35,6 @@ as lacunas e poderíamos ter instigado mais os casos de borda.
 diga os dados existentes, o pedido completo (URL e corpo), o status, a mensagem e o efeito observável. Confira o
 resultado contra a ordem das checagens e liste os casos de borda para uma pessoa decidir."
 
-**Virou regra?** não
+**Virou regra?** sim. Em vez do `AGENTS.md`, a regra entrou no passo 2 do subagente `.claude/agents/planejador.md`,
+que é quem converte cada critério em teste e por isso enxerga a lacuna antes do código. Isso cumpre o portão da etapa
+`licoes` do `docs/fluxo.yaml`.
