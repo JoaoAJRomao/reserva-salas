@@ -52,13 +52,14 @@ Situação em 17/12/2026.
 - [x] **Lab 1:** CA-3, reserva no passado é recusada.
 - [x] **Lab 2:** SPEC-002, cancelar reserva (só escrever e criticar, sem código).
 - [x] **Lab 3:** CA-2, conflito de horário, com o teste antes do código.
-- [ ] **Lab 4:** implementar a SPEC-002 passando pelo fluxo da mini-fábrica. A SPEC-002 já está implementada e revisada;
-  falta criar o `docs/fluxo.yaml` (copie o [fluxo-exemplo.yaml](docs/fluxo-exemplo.yaml) e adapte ao grupo).
+- [x] **Lab 4:** implementar a SPEC-002 passando pelo fluxo da mini-fábrica. A SPEC-002 foi implementada e revisada (PR #7);
+  o fluxo do grupo está em [docs/fluxo.yaml](docs/fluxo.yaml). A revisão por IA no GitHub ficou desligada de propósito
+  (sem `ANTHROPIC_API_KEY`, por causa do custo): o revisor roda localmente.
 
 **Desafios** ([docs/desafios.md](docs/desafios.md)): os três da Aula 1 estão feitos. Faltam:
 - **Aula 2:** agenda do dia, reserva semanal, subagente crítico de SPEC.
 - **Aula 3:** teste HTTP do 409, capacidade da sala, custo da revisão por IA.
-- **Aula 4:** lição que vira regra (a L-02 existe, mas o `revisor.md` ainda não mudou), secretaria cancela, dois cards em paralelo.
+- **Aula 4:** secretaria cancela, dois cards em paralelo. A lição que vira regra está feita em parte: a L-02 virou regra no `planejador.md`, e o desafio pede o `revisor.md`.
 - **Aula 5:** desafio final pelo fluxo completo, com o custo de IA medido.
 
 **Também pendente:** SPEC-003 (persistir reservas) em rascunho, e diário de bordo das Aulas 3, 4 e 5.
