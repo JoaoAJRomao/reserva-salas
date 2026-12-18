@@ -1,0 +1,40 @@
+# Fluxo da mini-fábrica do grupo (Lab 4), adaptado de docs/fluxo-exemplo.yaml.
+# Cada etapa tem quem faz, o que entrega e o portão de saída. Cartão de referência: SPEC-002 (cancelar reserva).
+fluxo: mini-fabrica
+versao: 1.0.0
+etapas:
+  - id: intencao
+    quem: pessoa                   # e o comando /revisar-spec (.claude/commands/revisar-spec.md)
+    entrega: problema descrito e SPEC em rascunho (docs/specs/), criticada com /revisar-spec
+    portao: lista de conferência da SPEC marcada, dono confirmado e situação "aprovada"      # portão humano
+
+  - id: contrato
+    quem: agente planejador        # .claude/agents/planejador.md
+    entrega: perguntas, plano por critério e ordem dos passos
+    portao: uma pessoa responde as perguntas e aprova o plano      # portão humano
+    # Lição L-02: o planejador trata como pergunta bloqueante o critério que não vira teste sem interpretação.
+
+  - id: construcao
+    quem: agente construtor        # .claude/agents/construtor.md, com as skills escrever-teste e escrever-mensagem-erro
+    entrega: teste que falhou, código, npm test verde, commit numa branch
+    portao: npm test verde e hook de segredo sem bloqueio (.claude/settings.json e .githooks/pre-commit)
+
+  - id: revisao
+    quem: agente revisor           # .claude/agents/revisor.md, contexto separado do construtor
+    entrega: APROVADO ou BLOQUEADO com a tabela critério x teste
+    portao: APROVADO; se BLOQUEADO, volta para construcao
+    # A revisão por IA roda aqui, na máquina de quem desenvolve. O .github/workflows/revisao-ia.yml fica sem a chave
+    # ANTHROPIC_API_KEY de propósito (custo por fora, inviável para o trabalho): no PR ele só avisa e passa.
+
+  - id: pr
+    quem: sistema + pessoa         # skill /entregar (commit, push e PR com confirmação) e GitHub Actions: ci.yml
+    entrega: PR com CI verde (testes e procura de segredo)
+    portao: CI verde e uma pessoa do grupo aprova o PR             # portão humano
+
+  - id: licoes
+    quem: pessoa
+    entrega: cada falha do fluxo vira uma lição em docs/licoes/
+    portao: pelo menos uma lição vira mudança neste arquivo ou num subagente
+    # Cumprido: a L-02 virou regra no passo 2 do planejador.md. A L-01 ainda não virou regra.
+
+# Regra de ouro: quando o agente precisar de uma pessoa, ele para e diz QUEM, O QUÊ e POR QUÊ.
