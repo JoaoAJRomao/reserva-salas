@@ -46,9 +46,21 @@ Invoke-RestMethod -Method Post -Uri http://localhost:3000/reservas -ContentType 
 | `docs/licoes/_modelo-licao.md` e `diario/DIARIO.md` | Lições e diário de bordo | todas |
 
 ## O que falta (é o trabalho de vocês)
-- **Lab 1:** CA-3, reserva no passado é recusada.
-- **Lab 2:** SPEC-002, cancelar reserva (só escrever e criticar, sem código).
-- **Lab 3:** CA-2, conflito de horário, com o teste antes do código.
-- **Lab 4:** implementar a SPEC-002 passando pelo fluxo da mini-fábrica.
+Situação em 17/12/2026.
+
+**Labs**
+- [x] **Lab 1:** CA-3, reserva no passado é recusada.
+- [x] **Lab 2:** SPEC-002, cancelar reserva (só escrever e criticar, sem código).
+- [x] **Lab 3:** CA-2, conflito de horário, com o teste antes do código.
+- [ ] **Lab 4:** implementar a SPEC-002 passando pelo fluxo da mini-fábrica. A SPEC-002 já está implementada e revisada;
+  falta criar o `docs/fluxo.yaml` (copie o [fluxo-exemplo.yaml](docs/fluxo-exemplo.yaml) e adapte ao grupo).
+
+**Desafios** ([docs/desafios.md](docs/desafios.md)): os três da Aula 1 estão feitos. Faltam:
+- **Aula 2:** agenda do dia, reserva semanal, subagente crítico de SPEC.
+- **Aula 3:** teste HTTP do 409, capacidade da sala, custo da revisão por IA.
+- **Aula 4:** lição que vira regra (a L-02 existe, mas o `revisor.md` ainda não mudou), secretaria cancela, dois cards em paralelo.
+- **Aula 5:** desafio final pelo fluxo completo, com o custo de IA medido.
+
+**Também pendente:** SPEC-003 (persistir reservas) em rascunho, e diário de bordo das Aulas 3, 4 e 5.
 
 Os grupos com tema próprio seguem os mesmos passos no projeto deles e usam este como referência.
