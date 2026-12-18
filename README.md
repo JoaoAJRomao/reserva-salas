@@ -41,7 +41,7 @@ Invoke-RestMethod -Method Post -Uri http://localhost:3000/reservas -ContentType 
 | `.claude/settings.json` e `scripts/bloqueia-segredo.js` | Hook do Claude Code que bloqueia segredo | 3 |
 | `.githooks/pre-commit` | O mesmo bloqueio, para qualquer ferramenta | 3 |
 | `.github/workflows/ci.yml` e `revisao-ia.yml` | CI e revisão automática do PR | 3 |
-| `.claude/agents/` | Subagentes planejador, construtor e revisor | 4 |
+| `.claude/agents/` | Subagentes planejador, construtor e revisor, e o agente entregador | 4 |
 | `docs/fluxo-exemplo.yaml` | Fluxo da mini-fábrica | 4 |
 | `docs/licoes/_modelo-licao.md` e `diario/DIARIO.md` | Lições e diário de bordo | todas |
 
